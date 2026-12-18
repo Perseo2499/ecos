@@ -7,7 +7,7 @@
 const NS = { fresh: [], raw: [], page: [], cursors: null, newest: null, seen: false }; // page: lo último que se miró en Meta, para Inicio
 
 function paintSocialBadge() {
-  const b = $('header nav button[data-tab="pending"]');
+  const b = $('header nav button[data-tab="posts"]');
   if (!b) return;
   b.querySelector('.tab-badge')?.remove();
   const n = NS.seen ? 0 : NS.fresh.length;
@@ -37,7 +37,7 @@ async function checkNewSocial() {
     if (typeof Notification !== 'undefined' && !document.hasFocus()) {
       try {
         const n = new Notification('Ecos', { body: newSocialTitle(fresh) });
-        n.onclick = () => { try { window.focus(); } catch { /* nada */ } if (!document.body.classList.contains('editing')) showTab('pending'); };
+        n.onclick = () => { try { window.focus(); } catch { /* nada */ } if (!document.body.classList.contains('editing')) seeNewSocial(); };
       } catch { /* sin notificaciones */ }
     }
   } catch { /* sin conexión: no se avisa */ }
@@ -45,6 +45,13 @@ async function checkNewSocial() {
 function newSocialTitle(list) {
   const nets = NewPosts.networks(list).map((n) => (n === 'instagram' ? 'Instagram' : 'Facebook')).join(' / ') || 'Instagram / Facebook';
   return t(list.length === 1 ? 'Hay {n} publicación nueva de {r}' : 'Hay {n} publicaciones nuevas de {r}', { n: list.length, r: nets });
+}
+// «Verlas»: las nuevas en Redes, con el filtro «Sin pasar al blog» (se cargan si la lista está vacía)
+async function seeNewSocial() {
+  if (NS.raw.length) await addPosts(NS.raw);
+  else if (!rawPosts.length && CFG.metaConnected && $('#page').value) { try { await loadFirst(); } catch (e) { toastError(e); } }
+  $('#f-show').value = 'pending'; renderFeed(); renderFeedCal();
+  showTab('posts');
 }
 // Al entrar en la pestaña de redes se dan por vistas
 function markSocialSeen() {
@@ -544,8 +551,8 @@ const Home = (() => {
     if (a === 'retry') { hs.err = null; hs.errHealth = null; hs.freeErr = null; hs.views.err = null; ag.err = null; ag.cache.delete(agKey()); return load(true); }
     if (a === 'conn') return showTab('connections');
     if (a === 'views-days') { hs.views.days = Number(b.dataset.d); draw(); viewsLoad(); return; }
-    if (a === 'see-all') return showTab('pending');
-    if (a === 'new-see') return showTab('pending');
+    if (a === 'see-all') return busy(b, seeNewSocial);
+    if (a === 'new-see') return busy(b, seeNewSocial);
     if (a === 'new-drafts') return busy(b, newSocialDrafts);
     if (a === 'new-post') return newDraft({ type: 'post' });
     if (a === 'new-page') return newDraft({ type: 'page' });
@@ -598,7 +605,7 @@ const Home = (() => {
 // Enganche con showTab (core.js): Inicio se actualiza al entrar y las publicaciones de redes se dan por vistas
 window.onTabShown = (name) => {
   if (name === 'home') Home.show();
-  if (name === 'posts' || name === 'pending') markSocialSeen();
+  if (name === 'posts') markSocialSeen();
   if (name === 'pending') window.Pending?.show();
   if (name === 'settings') bwNote();
 };

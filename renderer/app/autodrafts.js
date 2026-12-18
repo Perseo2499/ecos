@@ -77,16 +77,10 @@ async function runAutoDrafts(fresh) {
     if (!NS.fresh.length) { NS.seen = true; if (NS.newest) window.api.setConfig({ lastSeenPostDate: NS.newest }).then((c) => { CFG = c; }).catch(() => {}); }
     paintSocialBadge();
     if ($('#tab-home').classList.contains('active')) Home.render();
-    if (ok) toast(t(ok === 1 ? 'Ecos ha preparado {n} borrador con tu publicación nueva' : 'Ecos ha preparado {n} borradores con tus publicaciones nuevas', { n: ok }), false, { duration: 12000, action: { label: t('Ver borradores'), onClick: showAutoDrafts } });
+    if (ok) toast(t(ok === 1 ? 'Ecos ha preparado {n} borrador con tu publicación nueva' : 'Ecos ha preparado {n} borradores con tus publicaciones nuevas', { n: ok }), false, { duration: 12000, action: { label: t('Ver pendientes'), onClick: () => showTab('pending') } });
     if (bad) toast(t(bad === 1 ? 'No se ha podido preparar {n} borrador automático.' : 'No se han podido preparar {n} borradores automáticos.', { n: bad }), true, { duration: 12000, action: { label: t('Ver pendientes'), onClick: () => showTab('pending') } });
   } catch (e) { autoLog('Ronda de borradores automáticos', e); }
   finally { autoRunning = false; }
-}
-// Blog → Entradas → Borradores
-function showAutoDrafts() {
-  showTab('blog');
-  $('#b-type [data-type="post"]')?.click();
-  $('#b-status').value = 'draft'; blog.page = 1; loadBlog();
 }
 // Comprobación periódica (además de la del arranque)
 setInterval(() => { if (prefs().autoDrafts === true && !autoRunning && !document.body.classList.contains('editing')) checkNewSocial(); }, 30 * 60 * 1000);

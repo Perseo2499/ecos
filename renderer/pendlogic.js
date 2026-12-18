@@ -1,11 +1,11 @@
 // Ecos · Lógica pura de la pantalla «Pendientes» (sirve en la app y en las pruebas).
-// Junta lo que hay en las redes con lo que ya se ha pasado al blog y con los borradores automáticos para decir,
-// de cada publicación de Instagram/Facebook, en qué estado está y dónde: solo en las redes, preparándose,
-// con error, o en el blog como borrador, en revisión, programada o publicada.
+// «Pendientes» son las entradas que se empezaron desde Instagram/Facebook (en Redes o con los borradores automáticos)
+// y siguen sin publicar: preparándose, con error, o en la web como borrador, en revisión o programadas.
+// Lo que solo está en las redes (sin pasar al blog) se ve en Redes, no aquí.
 (function (root) {
   // Orden de las secciones en pantalla (lo que pide atención primero)
   const STATES = ['failed', 'working', 'pending', 'draft', 'review', 'future', 'publish'];
-  const OPEN = new Set(['failed', 'working', 'pending', 'draft', 'review', 'future']); // «pendientes»: todo menos lo publicado
+  const OPEN = new Set(['failed', 'working', 'draft', 'review', 'future']); // «pendientes»: empezadas desde las redes y sin publicar
   const GONE = ['trash', 'deleted'];
   const WP_STATE = { draft: 'draft', 'auto-draft': 'draft', pending: 'review', future: 'future', publish: 'publish', private: 'publish' };
   const ms = (d) => { const n = new Date(d).getTime(); return Number.isFinite(n) ? n : 0; };
@@ -57,6 +57,18 @@
       });
     }
     rows.push(...orphans.values());
+    // Borradores automáticos que fallaron con una publicación que ya no está en la lista
+    const errOrphans = new Map();
+    for (const [k, err] of Object.entries(errors || {})) {
+      if (!isSocialKey(k) || !err || byKey.has(k) || exported?.[k]) continue;
+      const [source, ...rest] = k.split(':'), at = String(err.at) + '|' + (err.msg || '');
+      const o = errOrphans.get(at);
+      if (o) { o.nets.push({ source, id: rest.join(':'), permalink: '' }); o.keys.push(k); continue; }
+      const exp = Number(claims?.[k]) || 0;
+      errOrphans.set(at, { key: k, keys: [k], post: null, title: '', date: err.at ? new Date(err.at).toISOString() : null, nets: [{ source, id: rest.join(':'), permalink: '' }],
+        isNew: false, wp: null, retryAt: exp > now ? exp : null, error: err.msg || '', state: 'failed' });
+    }
+    rows.push(...errOrphans.values());
     return rows.sort((a, b) => ms(b.date) - ms(a.date));
   }
   function firstLine(s) {
@@ -71,7 +83,7 @@
     c.open = STATES.filter((s) => OPEN.has(s)).reduce((n, s) => n + c[s], 0);
     return c;
   }
-  // filter: 'open' (todo lo pendiente), 'all' o un estado concreto; q: texto a buscar
+  // filter: 'open' (todo lo pendiente: empezado y sin publicar), 'all' o un estado concreto; q: texto a buscar
   function filterRows(rows, filter = 'open', q = '') {
     const s = String(q || '').trim().toLowerCase();
     return (rows || []).filter((r) => (filter === 'all' || (filter === 'open' ? OPEN.has(r.state) : r.state === filter))

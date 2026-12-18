@@ -9,14 +9,28 @@
   const root = document.documentElement;
   const TABS = ['home', 'posts', 'pending', 'blog', 'connections', 'settings'];
   const n = TABS.length;
-  // hueco de cada icono, ancho de la píldora, relleno de la pista. Con la ventana estrecha («compacta») la píldora
-  // se queda en un icono, sin la etiqueta en letra de puntos, para que la barra no desborde la cabecera.
+  // hueco de cada icono, ancho de la píldora, relleno de la pista. Se elige según el sitio que deja la cabecera
+  // (no según el ancho de la ventana): la píldora ancha de siempre; si no cabe, una más justa a la etiqueta más
+  // larga; y solo si tampoco cabe, «compacta» (un icono, sin la etiqueta en letra de puntos).
   let STEP = 72, PILL = 250, INNER = (n - 1) * STEP + PILL, compact = false;
   const PAD = 5;
+  // Ancho libre para la barra: el de la cabecera menos lo demás que hay en ella (logo, buscador, estado) y los huecos
+  function room() {
+    const head = bar.parentElement, cs = getComputedStyle(head);
+    const gap = parseFloat(cs.columnGap) || 0;
+    const kids = [...head.children].filter((k) => k !== bar && getComputedStyle(k).display !== 'none' && getComputedStyle(k).position !== 'absolute');
+    const used = kids.reduce((w, k) => w + k.getBoundingClientRect().width, 0) + gap * kids.length;
+    return head.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - used;
+  }
   function measure() {
-    compact = window.innerWidth < 1300;
-    STEP = compact ? 52 : 72; PILL = compact ? 44 : 250; INNER = (n - 1) * STEP + PILL;
-    if (bar) { bar.style.width = INNER + PAD * 2 + 'px'; pill.style.width = PILL + 'px'; bar.classList.toggle('compact', compact); }
+    if (!bar) return;
+    const lbl = Math.max(0, ...items.map((it) => $('.vnav-lbl span', it).scrollWidth)); // etiqueta más larga (con su margen)
+    const snug = Math.ceil(lbl) + 20 + 24; // icono + etiqueta + aire a los lados
+    const free = room();
+    const opts = [[72, Math.max(250, snug), false], [56, snug, false], [52, 44, true]];
+    const [step, pillW, cmp] = opts.find(([st, pw]) => (n - 1) * st + pw + PAD * 2 <= free) || opts[opts.length - 1];
+    STEP = step; PILL = pillW; compact = cmp; INNER = (n - 1) * STEP + PILL;
+    bar.style.width = INNER + PAD * 2 + 'px'; pill.style.width = PILL + 'px'; bar.classList.toggle('compact', compact);
   }
   const DUR = 400;
   // Iconos de puntos (pares x,y de 0 a 1): rombo, triángulo, cruz y aspa
@@ -50,9 +64,12 @@
     $('.appbar nav.tabs').insertAdjacentElement('beforebegin', bar);
     pill = $('.vnav-pill', bar);
     items = $$('.vnav-item', bar);
-    measure();
     labels();
+    measure();
     gestures();
+    // la barra se vuelve a medir si cambia lo que la rodea (nombre de la web en el estado, idioma, letra de puntos cargada)
+    if (window.ResizeObserver) new ResizeObserver(() => { measure(); paint(); }).observe(bar.parentElement.querySelector('.status') || bar.parentElement);
+    document.fonts?.ready.then(() => { labels(); measure(); paint(); });
   }
   // Etiquetas: el texto de las pestañas de arriba (ya traducido)
   function labels() {
@@ -169,7 +186,7 @@
 
   function apply(on) {
     if (on && !bar) build();
-    if (bar) { labels(); sync(); paint(); }
+    if (bar) { labels(); measure(); sync(); paint(); }
   }
   window.addEventListener('resize', () => { if (bar) { measure(); paint(); } });
   const mo = new MutationObserver(sync);

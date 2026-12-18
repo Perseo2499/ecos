@@ -8,6 +8,17 @@
 
   const ENTRIES = [
     {
+      version: '3.12.1', date: '2026-12-18',
+      title: c('«Pendientes» solo con tus borradores y vuelven los nombres de las pantallas', '"Pending" only shows your drafts, and screen names are back'),
+      improved: [
+        c('«Pendientes» ya no lista todo lo que hay en tus redes: solo las entradas que empezaste desde Instagram o Facebook (en Redes o con los borradores automáticos) y que siguen sin publicar, con su foto y título actuales de la web. Desde cada una puedes seguir editando o publicarla.', '"Pending" no longer lists everything on your social accounts: only the posts you started from Instagram or Facebook (in Social or with automatic drafts) that are still unpublished, with their current photo and title from the site. From each one you can keep editing or publish it.'),
+        c('Lo que aún no has pasado al blog se sigue viendo en Redes: el aviso de publicaciones nuevas, «Verlas» y «Ver todas» vuelven a llevar allí, con el filtro «Sin pasar al blog».', 'What you have not moved to the blog yet is still shown in Social: the new posts notice, "Show them" and "See all" take you there again, with the "Not on the blog yet" filter.'),
+      ],
+      fixed: [
+        c('Tema vinilo: la barra de arriba vuelve a mostrar el nombre de la pantalla en la que estás. Ya no se queda solo con iconos por tener la ventana por debajo de 1300 px: ahora mira el sitio que hay de verdad y solo quita el nombre si no cabe.', 'Vinyl theme: the top bar shows the name of the current screen again. It no longer drops to icons only because the window is under 1300 px: it now checks the real space and only hides the name if it does not fit.'),
+      ],
+    },
+    {
       version: '3.12.0', date: '2026-12-18',
       title: c('Vídeos de Instagram, Facebook y Google Drive subidos a tu web', 'Instagram, Facebook and Google Drive videos uploaded to your site'),
       new: [

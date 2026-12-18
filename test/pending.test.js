@@ -35,7 +35,7 @@ test('estado de cada publicación: sin pasar, preparándose, con error, borrador
   assert.equal(d.wp.postId, 40); assert.equal(d.wp.title, 'Entrada D'); assert.deepEqual(d.nets.map((n) => n.source), ['instagram', 'facebook']);
   assert.equal(rows[0].title, 'Texto de a', 'el título es la primera línea');
   const n = PL.counts(rows);
-  assert.equal(n.open, 7, 'todo menos lo publicado'); assert.equal(n.all, 8); assert.equal(n.pending, 2); assert.equal(n.failed, 1);
+  assert.equal(n.open, 5, 'solo lo empezado desde las redes y sin publicar'); assert.equal(n.all, 8); assert.equal(n.pending, 2); assert.equal(n.failed, 1);
 });
 
 test('las nuevas (completas) tienen prioridad y no se duplican con la lista ligera', () => {
@@ -78,9 +78,17 @@ test('filtros, búsqueda y grupos en orden de atención', () => {
     errors: { 'instagram:a': { msg: 'x' } }, now: NOW,
   });
   assert.deepEqual(PL.filterRows(rows, 'open').map((r) => r.key), ['instagram:a']);
+  assert.equal(PL.filterRows(PL.buildRows({ social: [post('instagram', 'z', '2026-12-01T00:00:00Z')], now: NOW }), 'open').length, 0, 'lo que solo está en las redes no es «pendiente»');
   assert.equal(PL.filterRows(rows, 'all').length, 2);
   assert.deepEqual(PL.filterRows(rows, 'all', 'ABIERTA').map((r) => r.key), ['instagram:b'], 'busca también en el título de la entrada');
   assert.deepEqual(PL.groups(rows).map((g) => g.state), ['failed', 'publish']);
   assert.equal(PL.firstLine('\n  Hola  \nadiós'), 'Hola');
   assert.ok(PL.firstLine('x'.repeat(200)).endsWith('…'));
+});
+
+test('borrador automático que falló con una publicación que ya no está en la lista: sigue a la vista', () => {
+  const errors = { 'instagram:x': { at: NOW - 5e3, msg: 'Fallo' }, 'facebook:x2': { at: NOW - 5e3, msg: 'Fallo' }, 'wp:1': { at: 1, msg: 'no' } };
+  const rows = PL.buildRows({ social: [], errors, claims: { 'instagram:x': NOW + 60e3 }, now: NOW });
+  assert.equal(rows.length, 1, 'Instagram y Facebook de la misma publicación: una fila');
+  assert.equal(rows[0].state, 'failed'); assert.deepEqual(rows[0].keys, ['instagram:x', 'facebook:x2']); assert.equal(rows[0].retryAt, NOW + 60e3);
 });
