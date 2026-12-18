@@ -484,9 +484,11 @@ async function externalizeMedia(root) {
   VQ().replaceUrls(root, map);
   return { map, failed };
 }
-async function downloadToFile(url, file) {
+async function downloadToFile(url, file, { notHtml = '' } = {}) {
   const res = await fetch(url, { redirect: 'follow' });
-  if (!res.ok || !res.body) throw new Error(`No se pudo descargar el vídeo (${res.status})`);
+  if (!res.ok || !res.body) throw new Error(notHtml && (res.status === 401 || res.status === 403 || res.status === 404) ? notHtml : `No se pudo descargar el vídeo (${res.status})`);
+  // Una página web en lugar del vídeo (p. ej. un archivo de Drive que no es público)
+  if (notHtml && /text\/html/i.test(res.headers.get('content-type') || '')) { res.body.cancel?.().catch(() => {}); throw new Error(notHtml); }
   await require('stream/promises').pipeline(require('stream').Readable.fromWeb(res.body), fs.createWriteStream(file));
 }
 // Procesa un vídeo del disco (comprimir + portada) y lo sube. Devuelve { id, url, poster?, width?, height? }
@@ -515,9 +517,11 @@ async function uploadVideoFromUrl(url, opts = {}) {
     let name = 'video.mp4';
     try { name = decodeURIComponent(new URL(url).pathname.split('/').pop() || '') || name; } catch { /* nombre por defecto */ }
     if (!/\.(mp4|mov|webm|m4v)$/i.test(name)) name = name.replace(/\.[^.]*$/, '') + '.mp4';
+    if (opts.fileName) name = opts.fileName;
     const file = path.join(dir, name.replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80));
-    await downloadToFile(url, file);
-    return await uploadVideoFile(file, { name: file, ...opts });
+    await downloadToFile(url, file, { notHtml: opts.notHtml });
+    const { fileName, notHtml, ...rest } = opts;
+    return await uploadVideoFile(file, { name: file, ...rest });
   } finally { fs.rm(dir, { recursive: true, force: true }, () => {}); }
 }
 // Mejor versión de cada vídeo entre Instagram y Facebook (y el nodo de vídeo de Facebook); si algo falla, se deja como está
@@ -578,6 +582,42 @@ handle('video:pickLocal', async () => {
 handle('video:finish', async ({ url, id }) => {
   if (!/^https?:\/\//i.test(String(url || ''))) throw new Error('Dirección de vídeo no válida');
   return { ...(await uploadVideoFromUrl(url, { keepIfSmall: { id, url } })), type: 'video' };
+});
+
+// Enlace de Instagram, Facebook o Google Drive pegado en el editor: se busca el archivo de vídeo original, se descarga
+// con la mejor calidad disponible, se comprime a 1080p si hace falta y se sube a la biblioteca (como al importar).
+// Si no se encuentra, lanza un error con el motivo y el editor deja el recuadro de la red social.
+handle('video:fromLink', async (url) => {
+  const SL = require('./src/sociallink');
+  const link = SL.parseVideoLink(url);
+  if (!link) throw new Error('Ese enlace no es de un vídeo de Instagram, Facebook o Google Drive');
+  if (!wpIsConnected()) throw new Error('Primero conecta tu WordPress en «Conexiones».');
+  const graph = `https://graph.facebook.com/${cfg.graphVersion || 'v23.0'}`;
+  if (link.kind === 'drive') {
+    const up = await uploadVideoFromUrl(SL.driveDownloadUrl(link.id), {
+      fileName: `drive-${link.id.slice(0, 12)}.mp4`,
+      notHtml: 'No se pudo descargar el vídeo de Google Drive. En Drive, compártelo con «Cualquier persona con el enlace» y vuelve a pegarlo.',
+    });
+    return { ...up, type: 'video' };
+  }
+  if (!cfg.metaUserToken) throw new Error('Para traer el vídeo, conecta Meta en «Conexiones».');
+  if (!accounts.length) { try { accounts = await meta.listAccounts(cfg); } catch (e) { log('Cuentas de Meta:', e.message); } }
+  let videoUrl = '', thumb = '';
+  if (link.kind === 'instagram') {
+    const hit = await SL.findInstagramVideo(link.code, { accounts, graph });
+    if (hit) { videoUrl = hit.videoUrl; thumb = hit.thumb; }
+  } else if (link.id) {
+    for (const acc of accounts) {
+      const got = await vq().facebookNodeSource({ fbVideoId: link.id }, { graph, token: acc.pageToken });
+      if (got[0]) { videoUrl = got[0]; break; }
+    }
+  }
+  if (!videoUrl) throw new Error(link.kind === 'instagram'
+    ? 'No he encontrado ese vídeo en tu cuenta de Instagram conectada (puede ser de otra cuenta o no ser un vídeo).'
+    : 'No he podido sacar el vídeo de ese enlace de Facebook.');
+  const up = await uploadVideoFromUrl(videoUrl);
+  if (!up.poster && thumb && VQ().isMetaCdn(thumb)) { try { up.poster = (await uploadMetaUrl(thumb)).url; } catch (e) { log('Portada externa no subida:', e.message); } }
+  return { ...up, type: 'video' };
 });
 
 // --- Importaciones alternativas ---

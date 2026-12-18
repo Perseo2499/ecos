@@ -40,6 +40,7 @@
     { id: 'dailymotion', name: 'Dailymotion', re: /(?:dailymotion\.com\/video|dai\.ly)\/([a-z0-9]+)/i, player: (m) => `https://www.dailymotion.com/embed/video/${m[1]}` },
     { id: 'tiktok', name: 'TikTok', re: /tiktok\.com\/.+\/video\/\d+/i },
     { id: 'instagram', name: 'Instagram', re: /instagram\.com\/(?:p|reel|tv)\//i },
+    { id: 'gdrive', name: 'Google Drive', re: /drive\.google\.com\/(?:file\/d\/|(?:open|uc)\?(?:[^#\s]*&)?id=)[\w-]{10,}/i },
     { id: 'facebook', name: 'Facebook', re: /(?:facebook\.com|fb\.watch)\//i },
     { id: 'twitter', name: 'X (Twitter)', re: /(?:twitter|x)\.com\/\w+\/status\/\d+/i },
     { id: 'spotify', name: 'Spotify', re: /open\.spotify\.com\/(track|album|playlist|episode|show)\/(\w+)/i, player: (m) => `https://open.spotify.com/embed/${m[1]}/${m[2]}` },

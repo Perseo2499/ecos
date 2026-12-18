@@ -93,6 +93,7 @@ contextBridge.exposeInMainWorld('api', {
   externalizeMedia: (blocks) => call('media:externalize', blocks),
   videoPickLocal: () => call('video:pickLocal'),
   videoFinish: (v) => call('video:finish', v),
+  videoFromLink: (url) => call('video:fromLink', url),
   gphotosLogin: () => call('gphotos:login'),
   gphotosLoadCredentials: (file) => call('gphotos:loadCredentials', file),
   gphotosFindCredentials: () => call('gphotos:findCredentials'),
