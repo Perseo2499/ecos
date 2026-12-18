@@ -7,7 +7,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement;
-  const TABS = ['home', 'posts', 'blog', 'connections', 'settings'];
+  const TABS = ['home', 'posts', 'pending', 'blog', 'connections', 'settings'];
   const n = TABS.length;
   // hueco de cada icono, ancho de la píldora, relleno de la pista. Con la ventana estrecha («compacta») la píldora
   // se queda en un icono, sin la etiqueta en letra de puntos, para que la barra no desborde la cabecera.
@@ -23,6 +23,7 @@
   const STARS = {
     home: [[0.5, 0.1], [0.9, 0.45], [0.78, 0.9], [0.22, 0.9], [0.1, 0.45]],
     posts: [[0.5, 0.1], [0.9, 0.5], [0.5, 0.9], [0.1, 0.5]],
+    pending: [[0.15, 0.15], [0.5, 0.15], [0.85, 0.15], [0.5, 0.5], [0.5, 0.88]],
     blog: [[0.5, 0.12], [0.9, 0.85], [0.1, 0.85]],
     connections: [[0.5, 0.1], [0.5, 0.5], [0.5, 0.9], [0.1, 0.5], [0.9, 0.5]],
     settings: [[0.15, 0.15], [0.85, 0.15], [0.5, 0.5], [0.15, 0.85], [0.85, 0.85]],

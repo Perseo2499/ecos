@@ -19,6 +19,7 @@
   <nav class="tabs">
     <button data-tab="home" class="active"><span class="ms">home</span><span data-i18n>Inicio</span></button>
     <button data-tab="posts"><span class="ms">dynamic_feed</span><span data-i18n>Redes</span></button>
+    <button data-tab="pending"><span class="ms">pending_actions</span><span data-i18n>Pendientes</span></button>
     <button data-tab="blog"><span class="ms">article</span><span data-i18n>Blog</span></button>
     <button data-tab="connections"><span class="ms">hub</span><span data-i18n>Conexiones</span></button>
     <button data-tab="settings"><span class="ms">settings</span><span data-i18n>Ajustes</span></button>
@@ -337,6 +338,10 @@
   </section>
 
   <!-- ================================ BLOG ================================ -->
+  <!-- ============================ PENDIENTES ============================ -->
+  <!-- Publicaciones de Instagram/Facebook que aún no están publicadas en el blog: dónde están y en qué estado (app/pending.js) -->
+  <section id="tab-pending" class="tab"><div id="pending" class="pn-page"></div></section>
+
   <section id="tab-blog" class="tab">
     <div class="b-head">
     <div class="row b-tabs">
@@ -1148,6 +1153,7 @@
 <script src="datelane.js"></script>
 <script src="postfmt.js"></script>
 <script src="newposts.js"></script>
+<script src="pendlogic.js"></script>
 <script src="autodrafts.js"></script>
 <script src="unify.js"></script>
 <script src="homelogic.js"></script>
@@ -1240,6 +1246,7 @@
 <script src="app/bkschedule.js"></script>
 <script src="app/home.js"></script>
 <script src="app/autodrafts.js"></script>
+<script src="app/pending.js"></script>
 <script src="app/search.js"></script>
 <script src="app/devcli.js"></script>
 <script src="app/sendqueue-ui.js"></script>

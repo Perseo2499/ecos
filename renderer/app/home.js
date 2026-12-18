@@ -7,7 +7,7 @@
 const NS = { fresh: [], raw: [], page: [], cursors: null, newest: null, seen: false }; // page: lo último que se miró en Meta, para Inicio
 
 function paintSocialBadge() {
-  const b = $('header nav button[data-tab="posts"]');
+  const b = $('header nav button[data-tab="pending"]');
   if (!b) return;
   b.querySelector('.tab-badge')?.remove();
   const n = NS.seen ? 0 : NS.fresh.length;
@@ -35,7 +35,10 @@ async function checkNewSocial() {
     if (typeof runAutoDrafts === 'function') runAutoDrafts(fresh); // borradores automáticos (Ajustes → Avisos), si están activados
     // notificación del sistema (solo si Ecos no está a la vista y los avisos están activados en Ajustes → Avisos)
     if (typeof Notification !== 'undefined' && !document.hasFocus()) {
-      try { new Notification('Ecos', { body: newSocialTitle(fresh) }); } catch { /* sin notificaciones */ }
+      try {
+        const n = new Notification('Ecos', { body: newSocialTitle(fresh) });
+        n.onclick = () => { try { window.focus(); } catch { /* nada */ } if (!document.body.classList.contains('editing')) showTab('pending'); };
+      } catch { /* sin notificaciones */ }
     }
   } catch { /* sin conexión: no se avisa */ }
 }
@@ -78,7 +81,7 @@ const Home = (() => {
   const wpOk = () => !!CFG.wpConnected;
   const self = () => CFG.wpMode === 'selfhosted';
   const active = () => $('#tab-home').classList.contains('active');
-  const draw = () => { if (active()) render(); };
+  const draw = () => { if (active()) render(); window.Pending?.paint(); }; // también la pantalla «Pendientes»
 
   const goBlog = (type) => { showTab('blog'); $(`#b-type [data-type="${type}"]`)?.click(); };
   const goPosts = (filter) => { if (filter) { $('#f-show').value = filter; renderFeed(); renderFeedCal(); } showTab('posts'); };
@@ -133,6 +136,7 @@ const Home = (() => {
         if (r.igTotal != null) igTotal = r.igTotal;
         const pr = HL.countPending(raw, (p) => !!liveExport(p));
         hs.pend = { state: 'counting', n: pr.pending, thumbs: pr.newest.map(toThumb), at: prev?.at, igTotal, seen: raw.length };
+        if (!hs.list) hs.listPartial = raw; // «Pendientes» muestra lo que ya se ha revisado mientras sigue contando
         draw();
         if (!(cur && (cur.facebook || cur.instagram))) break;
         if (pages >= HL.LIMITS.pages || raw.length >= HL.LIMITS.posts) { capped = true; break; }
@@ -143,6 +147,7 @@ const Home = (() => {
       const thumbs = res.newest.map(toThumb), at = Date.now();
       writeCache({ key, at, total: res.total, pending: res.pending, thumbs, capped, igTotal });
       hs.pend = { state: 'done', n: res.pending, thumbs, at, capped, igTotal, total: res.total };
+      hs.list = merged; hs.listAt = at; hs.listKey = key; hs.listPartial = null; // la lista completa, para la pantalla «Pendientes»
     } catch (e) {
       if (my === hs.tok) hs.pend = prev && prev.state === 'done' ? prev : { state: 'error', n: 0, thumbs: [], err: friendlyError(e).text };
     } finally { if (my === hs.tok) { hs.counting = false; draw(); } }
@@ -539,8 +544,8 @@ const Home = (() => {
     if (a === 'retry') { hs.err = null; hs.errHealth = null; hs.freeErr = null; hs.views.err = null; ag.err = null; ag.cache.delete(agKey()); return load(true); }
     if (a === 'conn') return showTab('connections');
     if (a === 'views-days') { hs.views.days = Number(b.dataset.d); draw(); viewsLoad(); return; }
-    if (a === 'see-all') return goPosts('pending');
-    if (a === 'new-see') return goPosts('pending');
+    if (a === 'see-all') return showTab('pending');
+    if (a === 'new-see') return showTab('pending');
     if (a === 'new-drafts') return busy(b, newSocialDrafts);
     if (a === 'new-post') return newDraft({ type: 'post' });
     if (a === 'new-page') return newDraft({ type: 'page' });
@@ -584,13 +589,16 @@ const Home = (() => {
       return busy(b, async () => { const n = await loadFirst(); toast(t('{n} publicaciones cargadas', { n })); if (active()) render(); });
     }
   });
-  $('#page').addEventListener('change', () => { hs.tok++; hs.counting = false; hs.pend = null; countSocial(); });
-  return { render, show, load, goBlog, state: hs, count: countSocial };
+  $('#page').addEventListener('change', () => { hs.tok++; hs.counting = false; hs.pend = null; hs.list = null; hs.listPartial = null; countSocial(); });
+  // Publicaciones de redes revisadas en el último recuento (para «Pendientes»): null si aún no hay ninguna de esta página
+  const socialList = () => (hs.list && hs.listKey === pendKey() ? hs.list : hs.listPartial);
+  return { render, show, load, goBlog, state: hs, count: countSocial, socialList };
 })();
 
 // Enganche con showTab (core.js): Inicio se actualiza al entrar y las publicaciones de redes se dan por vistas
 window.onTabShown = (name) => {
   if (name === 'home') Home.show();
-  if (name === 'posts') markSocialSeen();
+  if (name === 'posts' || name === 'pending') markSocialSeen();
+  if (name === 'pending') window.Pending?.show();
   if (name === 'settings') bwNote();
 };

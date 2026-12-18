@@ -64,9 +64,12 @@ async function runAutoDrafts(fresh) {
     for (const p of todo) {
       claims = AutoDrafts.claim(claims, p); // marcada ANTES de empezar: si la app se cierra a mitad no se duplica
       CFG = await window.api.setConfig({ autoDraftClaims: claims });
-      try { await autoDraftOne(p); claims = AutoDrafts.release(claims, p); ok++; }
-      catch (e) { claims = AutoDrafts.fail(claims, p); bad++; autoLog('No se pudo crear el borrador de ' + AutoDrafts.keysOf(p)[0], e); }
-      CFG = await window.api.setConfig({ autoDraftClaims: claims });
+      window.Pending?.paint();
+      let errors = CFG.autoDraftErrors || {};
+      try { await autoDraftOne(p); claims = AutoDrafts.release(claims, p); errors = PendLogic.clearError(errors, p); ok++; }
+      catch (e) { claims = AutoDrafts.fail(claims, p); errors = PendLogic.noteError(errors, p, friendlyError(e).text || e?.message); bad++; autoLog('No se pudo crear el borrador de ' + AutoDrafts.keysOf(p)[0], e); }
+      CFG = await window.api.setConfig({ autoDraftClaims: claims, autoDraftErrors: errors }); // los errores se ven en «Pendientes»
+      window.Pending?.paint();
     }
     if (!ok && !bad) return;
     renderFeed(); blog.loaded = false;
@@ -75,7 +78,7 @@ async function runAutoDrafts(fresh) {
     paintSocialBadge();
     if ($('#tab-home').classList.contains('active')) Home.render();
     if (ok) toast(t(ok === 1 ? 'Ecos ha preparado {n} borrador con tu publicación nueva' : 'Ecos ha preparado {n} borradores con tus publicaciones nuevas', { n: ok }), false, { duration: 12000, action: { label: t('Ver borradores'), onClick: showAutoDrafts } });
-    if (bad) toast(t(bad === 1 ? 'No se ha podido preparar {n} borrador automático (mira el registro).' : 'No se han podido preparar {n} borradores automáticos (mira el registro).', { n: bad }), true);
+    if (bad) toast(t(bad === 1 ? 'No se ha podido preparar {n} borrador automático.' : 'No se han podido preparar {n} borradores automáticos.', { n: bad }), true, { duration: 12000, action: { label: t('Ver pendientes'), onClick: () => showTab('pending') } });
   } catch (e) { autoLog('Ronda de borradores automáticos', e); }
   finally { autoRunning = false; }
 }

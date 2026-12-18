@@ -8,6 +8,18 @@
 
   const ENTRIES = [
     {
+      version: '3.11.0', date: '2026-12-18',
+      title: c('Pantalla «Pendientes»', '"Pending" screen'),
+      new: [
+        c('Nueva pantalla «Pendientes», en la barra de arriba: todas las publicaciones de Instagram y Facebook que aún no están publicadas en el blog, una a una, con dónde están (solo en tus redes o ya en tu web) y su estado: sin pasar al blog, preparando borrador, con error, borrador, en revisión o programada.', 'New "Pending" screen, in the top bar: every Instagram and Facebook post that is not yet published on the blog, one by one, with where it is (only on your social accounts or already on your site) and its state: not on the blog yet, preparing draft, failed, draft, in review or scheduled.'),
+        c('Desde cada fila: crear el borrador, seguir editando el que ya existe, verlo en la web o abrir la publicación original en Instagram o Facebook. Con buscador y filtros por estado.', 'From each row: create the draft, keep editing the existing one, view it on the site or open the original post on Instagram or Facebook. With search and filters by state.'),
+      ],
+      improved: [
+        c('El aviso de publicaciones nuevas (la notificación del sistema, el número en la barra y «Verlas» / «Ver todas» en Inicio) lleva ahora a «Pendientes».', 'The new posts notice (the system notification, the number in the bar and "Show them" / "See all" on Home) now takes you to "Pending".'),
+        c('Si un borrador automático falla, el motivo y la hora del siguiente intento se ven en «Pendientes», en lugar de solo en el registro.', 'If an automatic draft fails, the reason and the time of the next attempt are shown in "Pending", instead of only in the log.'),
+      ],
+    },
+    {
       version: '3.10.0', date: '2026-11-28', plugin: '1.8.1',
       title: c('Rank Math, bordes nítidos y ventanas pequeñas', 'Rank Math, crisp borders and small windows'),
       fixed: [

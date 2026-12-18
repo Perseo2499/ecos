@@ -100,3 +100,5 @@
 
 /* Pestañas de arriba: solo iconos desde 1180 px (con tooltip y nombre accesible puestos por adapt.js) */
 @media (max-width: 1180px) { .tabs button span:not(.ms) { display: none; } .tabs button { padding: 9px 14px; } }
+/* Con seis pestañas (desde «Pendientes»), entre 1181 y 1400 px se estrechan un poco para que quepan con el nombre */
+@media (min-width: 1181px) and (max-width: 1400px) { .tabs button { padding: 9px 12px; gap: 6px; } }
