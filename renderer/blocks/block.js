@@ -120,7 +120,7 @@
         if (/^https?:\/\/\S+$/i.test(url) && sel.rangeCount && !sel.isCollapsed) { document.execCommand('createLink', false, url); return; }
         // Un enlace de vídeo pegado en un párrafo vacío se convierte en el vídeo
         const emb = opts.block?.type === 'paragraph' && !el.textContent.trim() ? detectEmbed(url) : null;
-        if (emb) { this.replaceBlock(opts.block, emb.file ? this.create('video', { video: { url: emb.url } }) : this.create('embed', { url: emb.url, provider: emb.provider })); return; }
+        if (emb) { this.replaceBlock(opts.block, this.blockForLink(emb)); return; }
         document.execCommand('insertText', false, text);
       };
       el.onkeydown = (e) => {

@@ -16,8 +16,8 @@
     draft: null, media: [], onChange: () => {}, onOpenMedia: () => {},
     undo: [], redo: [],
 
-    mount(draft, { media, onChange, onOpenMedia, onPeekCss, onReplaceVideo }) {
-      this.draft = draft; this.media = media; this.onChange = onChange || (() => {}); this.onOpenMedia = onOpenMedia || (() => {}); this.onPeekCss = onPeekCss; this.onReplaceVideo = onReplaceVideo;
+    mount(draft, { media, onChange, onOpenMedia, onPeekCss, onReplaceVideo, onLinkVideo }) {
+      this.draft = draft; this.media = media; this.onChange = onChange || (() => {}); this.onOpenMedia = onOpenMedia || (() => {}); this.onPeekCss = onPeekCss; this.onReplaceVideo = onReplaceVideo; this.onLinkVideo = onLinkVideo;
       this.undo = []; this.redo = [];
       this.autoFeatured();
       this.liftFeatured(); // la destacada va arriba y sale del cuerpo

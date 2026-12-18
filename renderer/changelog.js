@@ -8,6 +8,18 @@
 
   const ENTRIES = [
     {
+      version: '3.12.0', date: '2026-12-18',
+      title: c('Vídeos de Instagram, Facebook y Google Drive subidos a tu web', 'Instagram, Facebook and Google Drive videos uploaded to your site'),
+      new: [
+        c('Al pegar el enlace de un reel o vídeo de tu Instagram o Facebook, Ecos descarga el vídeo original con la mejor calidad, lo ajusta a lo que admite tu web (1080p si hace falta) y lo sube a la biblioteca. En la web se ve solo el vídeo, a su tamaño, sin el recuadro de Instagram.', 'When you paste the link of a reel or video from your Instagram or Facebook, Ecos downloads the original video in the best quality, adjusts it to what your site accepts (1080p if needed) and uploads it to the library. The site shows only the video, at its own size, without the Instagram box.'),
+        c('También se pueden pegar enlaces de vídeos de Google Drive (compartidos con «Cualquier persona con el enlace»): se descargan y se suben igual.', 'Google Drive video links (shared with "Anyone with the link") can also be pasted: they are downloaded and uploaded the same way.'),
+        c('Los recuadros de Instagram y Facebook que ya tengas tienen el botón «Usar el vídeo original» para cambiarlos por el vídeo. Si no se puede traer de la red social, te deja elegir el archivo del ordenador o de Google Fotos.', 'Existing Instagram and Facebook boxes have a "Use the original video" button to replace them with the video. If it cannot be fetched from the social network, you can pick the file from your computer or Google Photos.'),
+      ],
+      fixed: [
+        c('El campo para pegar el enlace en los bloques de vídeo ahora se ve: tiene borde y fondo propios, y se resalta al escribir en él.', 'The field to paste the link in video blocks is now visible: it has its own border and background, and it is highlighted while typing.'),
+      ],
+    },
+    {
       version: '3.11.0', date: '2026-12-18',
       title: c('Pantalla «Pendientes»', '"Pending" screen'),
       new: [

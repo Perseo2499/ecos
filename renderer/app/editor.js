@@ -214,6 +214,8 @@ function openEditor() {
       toast(t('Preparando el vídeo (se comprime a 1080p si hace falta)…'));
       return window.api.videoFinish({ url: v.url, id: v.id });
     },
+    // Enlace de Instagram, Facebook o Google Drive: se descarga el vídeo original y se sube a la biblioteca
+    onLinkVideo: (url) => window.api.videoFromLink(url),
     // Estilo «vecinas asomando»: se copia para pegarlo una vez en la web
     onPeekCss: async () => {
       navigator.clipboard.writeText(await window.api.peekCss());
