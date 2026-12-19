@@ -154,3 +154,15 @@ test('ffmpeg real: 1920x2560 baja a 1080 de lado corto y se crea la portada', { 
     fs.rmSync(r.dir, { recursive: true, force: true }); fs.rmSync(r2.dir, { recursive: true, force: true });
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('videoFileName conserva la extensión aunque el nombre sea muy largo', () => {
+  const { videoFileName } = require('../src/videoq');
+  const ig = 'https://scontent-iad3-1.cdninstagram.com/o1/v/t16/f2/m86/AQOk' + 'x'.repeat(120) + '_n.mp4?stp=dst-mp4&efg=eyJ2ZW5j&_nc_ht=x';
+  const n = videoFileName(ig);
+  assert.ok(n.endsWith('.mp4'), n);
+  assert.ok(n.length <= 64, n);
+  assert.strictEqual(videoFileName('https://x.com/a/clip.MOV'), 'clip.mov');
+  assert.strictEqual(videoFileName('https://x.com/a/download'), 'download.mp4');
+  assert.strictEqual(videoFileName('https://x.com/'), 'video.mp4');
+  assert.strictEqual(videoFileName('no es url'), 'video.mp4');
+});

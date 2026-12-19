@@ -514,11 +514,10 @@ async function uploadVideoFile(file, { name, keepIfSmall = null } = {}) {
 async function uploadVideoFromUrl(url, opts = {}) {
   const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ecos-dl-'));
   try {
-    let name = 'video.mp4';
-    try { name = decodeURIComponent(new URL(url).pathname.split('/').pop() || '') || name; } catch { /* nombre por defecto */ }
-    if (!/\.(mp4|mov|webm|m4v)$/i.test(name)) name = name.replace(/\.[^.]*$/, '') + '.mp4';
-    if (opts.fileName) name = opts.fileName;
-    const file = path.join(dir, name.replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80));
+    // Las direcciones de Instagram tienen nombres muy largos: antes se cortaban a 80 letras y se perdía «.mp4»,
+    // y WordPress respondía «no tienes permisos para subir este tipo de archivo»
+    const name = opts.fileName || vq().videoFileName(url);
+    const file = path.join(dir, name);
     await downloadToFile(url, file, { notHtml: opts.notHtml });
     const { fileName, notHtml, ...rest } = opts;
     return await uploadVideoFile(file, { name: file, ...rest });

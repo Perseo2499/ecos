@@ -178,4 +178,16 @@ async function facebookNodeSource(m, { graph, token, fetchFn = fetch }) {
   } catch { return []; }
 }
 
-module.exports = { ffmpegPath, resetFfmpegCache, parseInfo, probe, processVideo, sizeOf, pickBest, bestVersionPost, facebookVideoId, facebookNodeSource };
+// Nombre de archivo para un vídeo descargado: el de la dirección, sin caracteres raros y corto,
+// pero SIEMPRE con su extensión de vídeo (WordPress rechaza el archivo si no la tiene)
+function videoFileName(url, fallback = 'video.mp4') {
+  let name = '';
+  try { name = decodeURIComponent(new URL(url).pathname.split('/').pop() || ''); } catch { /* sin nombre */ }
+  name = name.replace(/[\\/:*?"<>|\s]+/g, '-');
+  const m = /\.(mp4|mov|webm|m4v)$/i.exec(name);
+  const ext = m ? m[0].toLowerCase() : '.mp4';
+  const base = (m ? name.slice(0, -m[0].length) : name.replace(/\.[^.]*$/, '')).replace(/^[-.]+|[-.]+$/g, '').slice(0, 60);
+  return base ? base + ext : fallback;
+}
+
+module.exports = { videoFileName, ffmpegPath, resetFfmpegCache, parseInfo, probe, processVideo, sizeOf, pickBest, bestVersionPost, facebookVideoId, facebookNodeSource };
