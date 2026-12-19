@@ -8,6 +8,13 @@
 
   const ENTRIES = [
     {
+      version: '3.12.2', date: '2026-12-19',
+      title: c('Vídeos de Instagram que no se subían', 'Instagram videos that would not upload'),
+      fixed: [
+        c('Los vídeos de Instagram se suben a WordPress: el nombre del archivo era tan largo que se cortaba y perdía el «.mp4», y WordPress respondía «no tienes permisos para subir este tipo de archivo». Afectaba a «Usar el vídeo original», a los enlaces pegados y a los borradores creados desde Instagram.', 'Instagram videos upload to WordPress: the file name was so long that it got cut and lost its ".mp4", and WordPress answered "you are not allowed to upload this file type". It affected "Use the original video", pasted links and drafts created from Instagram.'),
+      ],
+    },
+    {
       version: '3.12.1', date: '2026-12-18',
       title: c('«Pendientes» solo con tus borradores y vuelven los nombres de las pantallas', '"Pending" only shows your drafts, and screen names are back'),
       improved: [
